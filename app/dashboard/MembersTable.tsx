@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { normalizeMxPhone } from '@/lib/phone'
 
 export default function MembersTable({
   members,
@@ -64,13 +65,19 @@ export default function MembersTable({
       return
     }
 
+    const normalizedPhone = editPhone.trim() ? normalizeMxPhone(editPhone) : null
+    if (editPhone.trim() && !normalizedPhone) {
+      alert('Teléfono inválido: se requieren al menos 10 dígitos.')
+      return
+    }
+
     setBusyId(id)
     const { error } = await supabase
       .from('members')
       .update({
         name: editName.trim(),
         email: editEmail.trim() || null,
-        phone: editPhone.trim() || null,
+        phone: normalizedPhone,
         business: editBusiness.trim() || null,
       })
       .eq('id', id)

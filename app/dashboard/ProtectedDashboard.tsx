@@ -15,6 +15,8 @@ export default function ProtectedDashboard() {
     const { data, error } = await supabase
       .from('members')
       .select('*')
+      // Solo clientes/leads de Aura; los socios de cada gimnasio tienen gym_id.
+      .is('gym_id', null)
       .order('created_at', { ascending: false })
 
     if (error) {

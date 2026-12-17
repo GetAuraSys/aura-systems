@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { normalizeMxPhone } from '@/lib/phone'
 
 export default function AddMemberForm({ onSuccess }: { onSuccess?: () => void | Promise<void> }) {
   const router = useRouter()
@@ -21,11 +22,18 @@ export default function AddMemberForm({ onSuccess }: { onSuccess?: () => void | 
     setMessage(null)
     setErrorMsg(null)
 
+    const normalizedPhone = phone.trim() ? normalizeMxPhone(phone) : null
+    if (phone.trim() && !normalizedPhone) {
+      setLoading(false)
+      setErrorMsg('Teléfono inválido: se requieren al menos 10 dígitos.')
+      return
+    }
+
     const { error } = await supabase.from('members').insert([
       {
         name: name.trim(),
         email: email.trim() || null,
-        phone: phone.trim() || null,
+        phone: normalizedPhone,
         business: business.trim() || null,
         status,
       },
